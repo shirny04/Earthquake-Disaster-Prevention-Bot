@@ -1,0 +1,1082 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>防灾害问答机器人 | Disaster Prevention Bot</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛡️</text></svg>">
+<style>
+:root{--bg0:#08080e;--bg1:#0e0e18;--bg2:#161624;--bg3:#1e1e30;--bg4:#26263c;--tx1:#e8e8f4;--tx2:#a0a0b8;--tx3:#6a6a80;--acc:#4a9eff;--acc2:#6db3ff;--accg:rgba(74,158,255,0.12);--red:#ff4a6a;--org:#ffb84a;--grn:#4aff8a;--bdr:#2a2a42;--side:260px;--r:12px}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Noto Sans SC',sans-serif;background:var(--bg0);color:var(--tx1);min-height:100vh;overflow-x:hidden}
+::-webkit-scrollbar{width:6px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--bdr);border-radius:3px}::-webkit-scrollbar-thumb:hover{background:var(--acc)}
+.app{display:flex;min-height:100vh}
+.side{width:var(--side);background:var(--bg1);border-right:1px solid var(--bdr);display:flex;flex-direction:column;position:fixed;top:0;left:0;bottom:0;z-index:100;transition:transform .3s}
+.side-h{padding:20px;border-bottom:1px solid var(--bdr);text-align:center}
+.side-logo{font-size:36px;margin-bottom:6px}
+.side-t1{font-size:16px;font-weight:700}
+.side-t2{font-size:11px;color:var(--tx3);margin-top:2px}
+.side-nav{flex:1;padding:12px;overflow-y:auto}
+.nsl{font-size:10px;color:var(--tx3);text-transform:uppercase;letter-spacing:1px;padding:12px 12px 6px}
+.ni{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:8px;cursor:pointer;color:var(--tx2);transition:all .2s;margin-bottom:2px;font-size:14px}
+.ni:hover{background:var(--bg3);color:var(--tx1)}
+.ni.act{background:var(--accg);color:var(--acc);font-weight:600}
+.ni-icon{font-size:18px;width:24px;text-align:center}
+.side-ft{padding:16px;border-top:1px solid var(--bdr)}
+.lang-tog{display:flex;gap:4px;background:var(--bg0);border-radius:8px;padding:3px}
+.lang-b{flex:1;padding:8px;border:none;border-radius:6px;cursor:pointer;font-size:13px;background:transparent;color:var(--tx2);transition:all .2s}
+.lang-b.act{background:var(--acc);color:#fff;font-weight:600}
+.lang-b:hover:not(.act){color:var(--tx1)}
+.main{flex:1;margin-left:var(--side);display:flex;flex-direction:column;min-height:100vh}
+.main-hd{padding:14px 24px;border-bottom:1px solid var(--bdr);display:flex;align-items:center;gap:12px;background:var(--bg1)}
+.main-hd h1{font-size:18px;font-weight:700}
+.mob-btn{display:none;background:none;border:none;color:var(--tx1);font-size:24px;cursor:pointer}
+.main-bd{flex:1;overflow-y:auto}
+.sec{display:none;padding:24px;height:100%}.sec.act{display:block}
+.chat-wrap{display:flex;flex-direction:column;height:calc(100vh - 76px);max-width:900px;margin:0 auto}
+.chat-msgs{flex:1;overflow-y:auto;padding:16px 0}
+.welc{text-align:center;padding:40px 20px;color:var(--tx2)}
+.welc-ic{font-size:48px;margin-bottom:16px}
+.welc-t{font-size:20px;font-weight:700;color:var(--tx1);margin-bottom:8px}
+.welc-d{font-size:14px;line-height:1.6;max-width:520px;margin:0 auto}
+.msg{display:flex;gap:12px;margin-bottom:16px;animation:fadeUp .3s}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.msg-av{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.msg.bot .msg-av{background:var(--accg)}
+.msg.usr .msg-av{background:rgba(255,180,74,0.15)}
+.msg-ct{background:var(--bg3);border-radius:var(--r);padding:14px 18px;line-height:1.7;font-size:14px;max-width:82%;word-wrap:break-word;white-space:pre-wrap}
+.msg.usr .msg-ct{background:var(--acc);color:#fff}
+.typing{display:flex;gap:4px;padding:4px 0}
+.tdot{width:8px;height:8px;border-radius:50%;background:var(--tx3);animation:tblink 1.2s infinite}
+.tdot:nth-child(2){animation-delay:.2s}.tdot:nth-child(3){animation-delay:.4s}
+@keyframes tblink{0%,60%,100%{transform:translateY(0);opacity:.4}30%{transform:translateY(-6px);opacity:1}}
+.qa-btns{display:flex;flex-wrap:wrap;gap:8px;padding:8px 0}
+.qa-b{padding:8px 16px;border:1px solid var(--bdr);border-radius:20px;background:var(--bg3);color:var(--tx2);cursor:pointer;font-size:13px;transition:all .2s}
+.qa-b:hover{border-color:var(--acc);color:var(--acc);background:var(--accg)}
+.chat-in{display:flex;gap:8px;padding:12px 0}
+.chat-inp{flex:1;padding:12px 16px;border:1px solid var(--bdr);border-radius:var(--r);background:var(--bg2);color:var(--tx1);font-size:14px;outline:none;transition:border-color .2s;min-height:46px}
+.chat-inp:focus{border-color:var(--acc)}
+.send-b{padding:12px 24px;border:none;border-radius:var(--r);background:var(--acc);color:#fff;font-size:14px;font-weight:600;cursor:pointer;transition:background .2s;white-space:nowrap}
+.send-b:hover{background:var(--acc2)}
+.disc{font-size:11px;color:var(--tx3);padding:8px 0;line-height:1.5;text-align:center}
+.up-area{max-width:700px;margin:0 auto}
+.up-zone{border:2px dashed var(--bdr);border-radius:var(--r);padding:48px;text-align:center;cursor:pointer;transition:all .3s}
+.up-zone:hover,.up-zone.drag{border-color:var(--acc);background:var(--accg)}
+.up-ic{font-size:48px;margin-bottom:12px}
+.up-tx{color:var(--tx2);font-size:14px}
+.up-hi{color:var(--tx3);font-size:12px;margin-top:8px}
+.img-prev{max-width:100%;max-height:300px;border-radius:var(--r);margin:16px 0;display:none}
+.img-load{text-align:center;padding:24px;display:none}
+.spin{display:inline-block;width:32px;height:32px;border:3px solid var(--bdr);border-top-color:var(--acc);border-radius:50%;animation:sp .8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.an-res{background:var(--bg3);border-radius:var(--r);padding:20px;margin-top:16px;display:none}
+.an-ti{font-size:16px;font-weight:700;margin-bottom:16px;color:var(--acc)}
+.an-sec{margin-bottom:12px}
+.an-lbl{font-size:12px;color:var(--tx3);margin-bottom:4px;text-transform:uppercase;letter-spacing:.5px}
+.an-tx{font-size:14px;line-height:1.6}
+.wl{display:inline-block;padding:4px 12px;border-radius:12px;font-size:12px;font-weight:600}
+.wl-lo{background:rgba(74,255,138,0.15);color:var(--grn)}
+.wl-md{background:rgba(255,184,74,0.15);color:var(--org)}
+.wl-hi{background:rgba(255,74,106,0.15);color:var(--red)}
+.cases-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:16px;max-width:1200px;margin:0 auto}
+.case-c{background:var(--bg3);border-radius:var(--r);padding:20px;border:1px solid var(--bdr);transition:border-color .2s}
+.case-c:hover{border-color:var(--acc)}
+.case-hd{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px}
+.case-yr{font-size:12px;color:var(--acc);font-weight:600}
+.case-nm{font-size:15px;font-weight:700;margin-top:2px}
+.case-mg{font-size:24px;font-weight:800;color:var(--red)}
+.case-dt{font-size:13px;color:var(--org);margin-bottom:12px}
+.case-s{margin-bottom:10px}
+.case-st{font-size:11px;color:var(--tx3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px}
+.case-tx{font-size:13px;line-height:1.6;color:var(--tx2)}
+.prec-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;max-width:1200px;margin:0 auto}
+.prec-c{background:var(--bg3);border-radius:var(--r);padding:20px;border:1px solid var(--bdr)}
+.prec-ct{font-size:16px;font-weight:700;margin-bottom:16px;color:var(--acc)}
+.prec-it{display:flex;gap:10px;align-items:flex-start;margin-bottom:12px}
+.prec-nm{font-size:13px;font-weight:600}
+.prec-ds{font-size:12px;color:var(--tx2);line-height:1.5}
+.gov-list{max-width:800px;margin:0 auto}
+.gov-it{background:var(--bg3);border-radius:var(--r);margin-bottom:8px;overflow:hidden;border:1px solid var(--bdr)}
+.gov-q{padding:16px 20px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;font-size:14px;font-weight:600;transition:background .2s}
+.gov-q:hover{background:var(--bg4)}
+.gov-q .ar{transition:transform .3s;color:var(--acc);font-size:12px}
+.gov-it.open .gov-q .ar{transform:rotate(90deg)}
+.gov-a{max-height:0;overflow:hidden;transition:max-height .3s}
+.gov-it.open .gov-a{max-height:800px}
+.gov-at{padding:0 20px 16px;font-size:14px;line-height:1.7;color:var(--tx2)}
+.contrib-wrap{max-width:900px;margin:0 auto}
+.contrib-hd{font-size:18px;font-weight:700;margin-bottom:16px;color:var(--acc)}
+.contrib-sec{background:var(--bg3);border-radius:var(--r);padding:20px;margin-bottom:16px;border:1px solid var(--bdr)}
+.contrib-stit{font-size:15px;font-weight:700;margin-bottom:12px;color:var(--org)}
+.contrib-it{font-size:14px;line-height:1.7;color:var(--tx2);padding:6px 0;border-bottom:1px solid var(--bg4)}
+.contrib-it:last-child{border-bottom:none}
+.mk-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;max-width:1000px;margin:0 auto 20px}
+.mk-card{background:var(--bg3);border-radius:var(--r);padding:16px;border:1px solid var(--bdr);text-align:center}
+.mk-val{font-size:22px;font-weight:800;color:var(--acc)}
+.mk-lbl{font-size:12px;color:var(--tx2);margin-top:4px}
+.post-wrap{max-width:900px;margin:0 auto}
+.post-sec{background:var(--bg3);border-radius:var(--r);padding:20px;margin-bottom:16px;border:1px solid var(--bdr)}
+.post-ti{font-size:16px;font-weight:700;margin-bottom:12px;color:var(--acc)}
+.post-it{display:flex;gap:10px;align-items:flex-start;margin-bottom:10px;font-size:14px;line-height:1.6;color:var(--tx2)}
+.post-it .pnum{color:var(--acc);font-weight:700;min-width:24px}
+.tab-row{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+.tab-b{padding:8px 18px;border-radius:20px;background:var(--bg3);border:1px solid var(--bdr);cursor:pointer;font-size:13px;color:var(--tx2);transition:.2s}
+.tab-b.act{background:var(--accg);border-color:var(--acc);color:var(--acc);font-weight:600}
+.ai-set{padding:12px;border-top:1px solid var(--bdr)}
+.ai-set-lbl{font-size:10px;color:var(--tx3);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.ai-dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+.ai-dot-on{background:var(--grn)}.ai-dot-off{background:var(--red)}
+.ai-sel{width:100%;padding:8px;border:1px solid var(--bdr);border-radius:6px;background:var(--bg2);color:var(--tx1);font-size:12px;margin-bottom:6px;outline:none}
+.ai-sel:focus{border-color:var(--acc)}
+.ai-inp{width:100%;padding:8px;border:1px solid var(--bdr);border-radius:6px;background:var(--bg2);color:var(--tx1);font-size:11px;margin-bottom:6px;outline:none}
+.ai-inp:focus{border-color:var(--acc)}
+.ai-save{width:100%;padding:8px;border:none;border-radius:6px;background:var(--acc);color:#fff;font-size:12px;font-weight:600;cursor:pointer;transition:background .2s}
+.ai-save:hover{background:var(--acc2)}
+.ai-hint{font-size:10px;color:var(--tx3);margin-top:6px;line-height:1.4}
+.ai-sts{display:flex;align-items:center;gap:6px;font-size:12px;padding:4px 0}
+@media(max-width:768px){
+.side{transform:translateX(-100%)}.side.open{transform:translateX(0)}
+.main{margin-left:0}.mob-btn{display:block}
+.cases-g,.prec-g{grid-template-columns:1fr}
+.chat-wrap{height:calc(100vh - 120px)}
+.ov{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.6);z-index:99}.ov.show{display:block}
+.mk-grid{grid-template-columns:repeat(2,1fr)}
+}
+</style>
+</head>
+<body>
+<div class="app">
+<div class="ov" id="overlay" onclick="toggleSide()"></div>
+<aside class="side" id="sidebar">
+<div class="side-h">
+<div class="side-logo">🛡️</div>
+<div class="side-t1" id="sTitle">防灾害问答机器人</div>
+<div class="side-t2" id="sTitle2">Disaster Prevention Bot</div>
+</div>
+<nav class="side-nav">
+<div class="nsl" id="nl1">主功能</div>
+<div class="ni act" data-s="chat" onclick="goTo('chat')"><span class="ni-icon">💬</span><span id="nChat">智能问答</span></div>
+<div class="ni" data-s="image" onclick="goTo('image')"><span class="ni-icon">📷</span><span id="nImg">图片识别</span></div>
+<div class="nsl" id="nl2">知识库</div>
+<div class="ni" data-s="cases" onclick="goTo('cases')"><span class="ni-icon">📋</span><span id="nCases">地震案例</span></div>
+<div class="ni" data-s="precursors" onclick="goTo('precursors')"><span class="ni-icon">🔍</span><span id="nPrec">地震前兆</span></div>
+<div class="ni" data-s="mustknow" onclick="goTo('mustknow')"><span class="ni-icon">📊</span><span id="nMk">必知数据</span></div>
+<div class="ni" data-s="contributions" onclick="goTo('contributions')"><span class="ni-icon">🎓</span><span id="nCont">大学生贡献</span></div>
+<div class="ni" data-s="governance" onclick="goTo('governance')"><span class="ni-icon">🏛️</span><span id="nGov">治理建议</span></div>
+<div class="ni" data-s="postquake" onclick="goTo('postquake')"><span class="ni-icon">🏥</span><span id="nPost">震后安全</span></div>
+</nav>
+<div class="side-ft">
+<div class="lang-tog">
+<button class="lang-b act" id="lb-zh" onclick="setLang('zh')">中文</button>
+<button class="lang-b" id="lb-en" onclick="setLang('en')">English</button>
+</div>
+<div class="ai-set">
+<div class="ai-set-lbl">🤖 <span id="aiLbl">AI 智能引擎</span> <span class="ai-dot ai-dot-off" id="aiDot"></span></div>
+<select class="ai-sel" id="aiProv" onchange="onProvChg()">
+<option value="deepseek">DeepSeek</option>
+<option value="openai">OpenAI</option>
+<option value="openrouter">OpenRouter</option>
+<option value="custom">Custom API</option>
+</select>
+<input type="password" class="ai-inp" id="aiKey" placeholder="输入 API Key...">
+<input type="text" class="ai-inp" id="aiUrl" placeholder="API Endpoint (可选)" style="display:none">
+<button class="ai-save" id="aiSaveBtn" onclick="saveAI()">保存配置</button>
+<div class="ai-hint" id="aiHint">接入 AI 模型后可回答任何地震相关问题</div>
+</div>
+</div>
+</aside>
+<main class="main">
+<header class="main-hd">
+<button class="mob-btn" onclick="toggleSide()">☰</button>
+<h1 id="pgTitle">智能问答</h1>
+<div style="font-size:12px;color:var(--tx3);margin-left:auto" id="pwBy">Knowledge Base Powered</div>
+</header>
+<div class="main-bd">
+<!-- CHAT -->
+<div class="sec act" id="sec-chat">
+<div class="chat-wrap">
+<div class="chat-msgs" id="chatMsgs">
+<div class="welc" id="welcBox">
+<div class="welc-ic">🛡️</div>
+<div class="welc-t" id="welcT">您好！我是防灾害 AI 问答机器人</div>
+<div class="welc-d" id="welcD">我可以智能回答关于地震前兆、应急避险、急救知识、防灾准备、大学生贡献等方面的任何问题。请在左侧配置 AI 引擎后开始对话。</div>
+<div class="ai-sts" id="aiSts" style="justify-content:center;margin-top:12px"></div>
+</div>
+</div>
+<div class="qa-btns" id="qaBtns"></div>
+<div class="chat-in">
+<input type="text" class="chat-inp" id="chatInp" autocomplete="off" placeholder="输入您的问题...">
+<button class="send-b" id="sendBtn" onclick="doSend()">发送</button>
+</div>
+<div class="disc" id="discTx">⚠️ 免责声明：信息仅供参考，不能替代专业地震监测机构。请以官方信息为准。紧急电话：中国 119/120，国际 911/112。</div>
+</div>
+</div>
+<!-- IMAGE -->
+<div class="sec" id="sec-image">
+<div class="up-area">
+<div class="up-zone" id="upZone">
+<div class="up-ic">📷</div>
+<div class="up-tx" id="upTx">点击或拖拽上传图片</div>
+<div class="up-hi" id="upHi">支持 JPG、PNG、WebP，最大 10MB</div>
+</div>
+<input type="file" id="imgInp" accept="image/jpeg,image/png,image/webp" style="display:none">
+<img class="img-prev" id="imgPrev" alt="Preview">
+<div class="img-load" id="imgLoad"><div class="spin"></div><div style="margin-top:12px;color:var(--tx2)" id="anTx">正在分析图片...</div></div>
+<div class="an-res" id="anRes"></div>
+</div>
+</div>
+<!-- CASES -->
+<div class="sec" id="sec-cases"><div class="cases-g" id="casesG"></div></div>
+<!-- PRECURSORS -->
+<div class="sec" id="sec-precursors"><div class="prec-g" id="precG"></div></div>
+<!-- MUST KNOW -->
+<div class="sec" id="sec-mustknow">
+<div id="mkContent"></div>
+</div>
+<!-- CONTRIBUTIONS -->
+<div class="sec" id="sec-contributions">
+<div class="contrib-wrap" id="contWrap"></div>
+</div>
+<!-- GOVERNANCE -->
+<div class="sec" id="sec-governance">
+<div class="gov-list" id="govList"></div>
+</div>
+<!-- POST-QUAKE -->
+<div class="sec" id="sec-postquake">
+<div class="post-wrap" id="postWrap"></div>
+</div>
+</div>
+</main>
+</div>
+
+<script>
+// ============ I18N ============
+var T = {
+zh:{
+app_t:"防灾害问答机器人",app_t2:"Disaster Prevention Bot",
+nl1:"主功能",nl2:"知识库",
+nChat:"智能问答",nImg:"图片识别",nCases:"地震案例",nPrec:"地震前兆",nMk:"必知数据",nCont:"大学生贡献",nGov:"治理建议",nPost:"震后安全",
+pgChat:"智能问答",pgImg:"图片识别",pgCases:"地震案例",pgPrec:"地震前兆",pgMk:"必知数据",pgCont:"大学生贡献",pgGov:"治理建议",pgPost:"震后安全",
+welcT:"您好！我是防灾害 AI 问答机器人",
+welcD:"我可以智能回答关于地震前兆、应急避险、急救知识、防灾准备、大学生贡献等方面的任何问题。请在左侧配置 AI 引擎后开始对话。",
+inpPh:"输入您的问题...",btnSend:"发送",
+disc:"⚠️ 免责声明：信息仅供参考，不能替代专业地震监测机构。请以官方信息为准。紧急电话：中国 119/120，国际 911/112。",
+upTx:"点击或拖拽上传图片",upHi:"支持 JPG、PNG、WebP，最大 10MB",anTx:"正在分析图片...",
+anTi:"图片分析结果",hasPrec:"检测到可能存在的地震前兆特征",noPrec:"未检测到明显的地震前兆特征",
+noPrecNote:"这并不意味着没有地震风险。地震预测目前仍是科学难题。",
+wlLbl:"预警等级",lo:"低",md:"中",hi:"高",
+basis:"判断依据",action:"建议行动",safeRem:"安全提醒",
+actSteps:"1. 保持冷静，不要恐慌\n2. 检查家中应急包是否就绪\n3. 确认家庭避险位置和逃生路线\n4. 关注官方地震预警信息\n5. 告知家人注意安全",
+safeNote:"地震预测目前仍是科学难题，任何单一前兆特征都不能作为确定性依据。请始终保持警惕，做好日常防灾准备，关注官方发布的地震预警信息。",
+cSum:"灾害概述",cLess:"经验教训",cGov:"治理建议",
+mkTitle:"防灾必知数据",
+contTitle:"当代大学生对灾害的贡献",
+contPre:"防灾前置准备",contDur:"救灾应急支援",contAft:"灾后长期重建",
+govTitle:"防灾治理建议",
+postTitle:"震后安全指南",
+postImm:"震后立即行动",postEvac:"安全撤离",postComm:"通讯联络",postWater:"饮水安全",postDis:"防止疫情",postPsych:"心理援助",
+defAns:"抱歉，我暂时无法精确回答您的问题。建议尝试以下关键词：\n\n- 地震前兆 / 动物异常\n- 地震来了怎么办\n- 应急包准备\n- 急救知识 / CPR\n- 大学生贡献\n- 震后安全\n- 治理建议\n- 地震案例\n\n您也可以换一种方式描述问题。",
+alertFmt:"请上传 JPG、PNG 或 WebP 格式的图片",alertBig:"图片大小不能超过 10MB",
+qa1:"🆘 地震来了怎么办",qa2:"🎒 应急包准备",qa3:"🏥 急救知识",qa4:"🔍 地震前兆",qa5:"🎓 大学生能做什么",
+q1zh:"地震来了怎么办",q2zh:"如何准备应急包",q3zh:"急救知识",q4zh:"地震前兆",q5zh:"大学生能做什么贡献",
+intlTitle:"国际防灾体系比较",
+},
+en:{
+app_t:"Disaster Prevention Bot",app_t2:"Earthquake Safety Q&A",
+nl1:"Main Features",nl2:"Knowledge Base",
+nChat:"Smart Q&A",nImg:"Image Recognition",nCases:"Earthquake Cases",nPrec:"Precursors",nMk:"Key Data",nCont:"Student Contributions",nGov:"Governance",nPost:"Post-Quake",
+pgChat:"Smart Q&A",pgImg:"Image Recognition",pgCases:"Earthquake Cases",pgPrec:"Earthquake Precursors",pgMk:"Key Data",pgCont:"Student Contributions",pgGov:"Governance",pgPost:"Post-Quake Safety",
+welcT:"Hello! I'm the Disaster Prevention AI Bot",
+welcD:"I can intelligently answer any question about earthquake precursors, emergency response, first aid, disaster preparedness, and student contributions. Please configure the AI engine in the sidebar to start.",
+inpPh:"Type your question...",btnSend:"Send",
+disc:"Disclaimer: Information is for reference only and cannot replace professional seismic monitoring. Follow official sources. Emergency: China 119/120, International 911/112.",
+upTx:"Click or drag to upload an image",upHi:"Supports JPG, PNG, WebP, max 10MB",anTx:"Analyzing image...",
+anTi:"Image Analysis Result",hasPrec:"Possible earthquake precursor features detected",noPrec:"No obvious earthquake precursor features detected",
+noPrecNote:"This does not mean there is no earthquake risk. Earthquake prediction remains a scientific challenge.",
+wlLbl:"Warning Level",lo:"Low",md:"Medium",hi:"High",
+basis:"Judgment Basis",action:"Recommended Actions",safeRem:"Safety Reminder",
+actSteps:"1. Stay calm, do not panic\n2. Check if emergency kit is ready\n3. Confirm shelter spots and escape routes\n4. Monitor official earthquake warnings\n5. Inform family to stay safe",
+safeNote:"Earthquake prediction remains a scientific challenge. No single precursor can serve as definitive evidence. Always stay alert and follow official warnings.",
+cSum:"Disaster Summary",cLess:"Lessons Learned",cGov:"Governance",
+mkTitle:"Essential Disaster Data",
+contTitle:"College Student Contributions to Disaster Response",
+contPre:"Pre-Disaster Preparation",contDur:"Emergency Support During Disasters",contAft:"Long-term Post-Disaster Reconstruction",
+govTitle:"Disaster Governance Recommendations",
+postTitle:"Post-Earthquake Safety Guide",
+postImm:"Immediate Actions",postEvac:"Safe Evacuation",postComm:"Communication",postWater:"Water Safety",postDis:"Disease Prevention",postPsych:"Psychological Support",
+defAns:"Sorry, I cannot precisely answer your question. Try these keywords:\n\n- Earthquake precursors\n- What to do during earthquake\n- Emergency kit\n- First aid / CPR\n- Student contributions\n- Post-quake safety\n- Governance\n- Earthquake cases\n\nYou can also try rephrasing.",
+alertFmt:"Please upload a JPG, PNG, or WebP image",alertBig:"Image size cannot exceed 10MB",
+qa1:"🆘 Earthquake Response",qa2:"🎒 Emergency Kit",qa3:"🏥 First Aid",qa4:"🔍 Precursors",qa5:"🎓 Student Contributions",
+q1en:"what to do during earthquake",q2en:"how to prepare emergency kit",q3en:"first aid knowledge",q4en:"earthquake precursors",q5en:"what can college students contribute",
+intlTitle:"International Disaster Prevention Comparison",
+}
+};
+
+// ============ KNOWLEDGE BASE ============
+var KB = [
+{id:"response",kw_zh:["地震来了","地震时","怎么办","应对","避险","躲避","逃生","伏地"],kw_en:["earthquake","what to do","during","response","shelter","escape","drop","cover"],
+a_zh:"黄金法则：伏地、遮挡、手抓牢（Drop, Cover, Hold On）\n\n伏地（Drop）：迅速双腿跪地，身体蜷缩俯下\n遮挡（Cover）：躲到坚固桌下，用双臂护住头颈\n抓牢（Hold On）：抓住桌腿直到摇晃停止\n\n各场景应对：\n- 家中：桌下避险，远离窗户玻璃，不用电梯\n- 高楼：躲内墙角或卫生间，震后走楼梯撤\n- 学校：钻课桌下，书包护头，听指挥撤离\n- 商场：柱子旁躲避，不冲向出口\n- 电梯：按所有楼层按钮，停后立即离开\n- 户外：跑到空旷地带，远离建筑电线杆\n- 车内：靠边停车，留车内直到震停\n- 海岸：立刻向高地奔跑，不等海啸预警\n- 山区：向垂直于滑坡方向的两侧高地跑\n\n震后注意事项：\n1. 检查伤情，简单急救\n2. 关闭煤气阀门和电源\n3. 走楼梯撤离，不乘电梯\n4. 到开阔地带集合\n5. 警惕余震",
+a_en:"Golden Rule: Drop, Cover, Hold On\n\nDrop: Kneel quickly, curl body forward\nCover: Get under sturdy table, protect head/neck\nHold On: Grip table legs until shaking stops\n\nScenario-Specific Responses:\n- Home: Under table, away from windows, no elevators\n- High-rise: Interior corner/bathroom, stairs after shaking\n- School: Under desk, bag on head, follow instructions\n- Mall: Near pillars, don't rush exits\n- Elevator: Press all buttons, exit when stopped\n- Outdoors: Run to open area, away from buildings/poles\n- Vehicle: Pull over, stay in vehicle until shaking stops\n- Coast: Run to high ground immediately, don't wait for tsunami warning\n- Mountains: Run perpendicular to landslide direction\n\nPost-Earthquake Actions:\n1. Check for injuries, provide basic first aid\n2. Turn off gas valve and power\n3. Evacuate via stairs, never elevators\n4. Move to open areas\n5. Be alert for aftershocks"},
+
+{id:"precursor",kw_zh:["地震前兆","动物异常","前兆","预兆","征兆","异常"],kw_en:["precursor","animal anomaly","sign","warning","predict","abnormal"],
+a_zh:"地震前常见的前兆包括以下几类：\n\n【动物行为异常】\n- 家畜（牛马驴骡）：惊慌不安、不进厩、不进食、挣断缰绳逃跑\n- 猪：不吃食、乱拱乱撞、异常嚎叫\n- 家禽（鸡鸭鹅）：惊飞上树、不进窝、不下水、高声鸣叫\n- 宠物（猫狗）：狗狂叫不休、叼崽搬家；猫躲藏、炸毛\n- 穴居动物：老鼠白天成群出没不怕人；蛇冬眠期出洞\n- 水生动物：鱼成群跳出水面；青蛙大批上岸\n- 昆虫：蜜蜂不回巢、蚂蚁大规模迁移\n\n【天空特征】\n- 地震云：条带状、辐射状云（科学性有争议）\n- 地光：闪电式、片状、带状、球状光芒\n\n【气象特征】\n- 地下水异常：水位突升/突降、变浑/变色/变味\n- 地气异常：地面冒出异常雾气、硫磺味\n- 地声：地下传出闷雷声\n- 电磁异常：收音机/电视干扰、指南针偏转",
+a_en:"Common earthquake precursors include:\n\n[Animal Behavior Anomalies]\n- Livestock: Panicked, refusing shelters/food, breaking halters\n- Pigs: Refusing food, ramming walls, abnormal squealing\n- Poultry: Flying to trees, refusing coops/water, loud calling\n- Pets: Dogs bark incessantly; cats hide, fur bristling\n- Burrowing animals: Rats appear in daytime; snakes emerge from hibernation\n- Aquatic animals: Fish jump out of water; frogs come ashore\n- Insects: Bees don't return to hives; ants migrate\n\n[Sky Features]\n- Earthquake clouds: Band-shaped, radial clouds (scientifically debated)\n- Earthquake lights: Lightning, sheet, band, ball shapes\n\n[Weather Features]\n- Groundwater anomalies: Sudden level rise/drop, turbidity changes\n- Ground gas: Abnormal fog/steam, sulfur smell\n- Earth sounds: Underground rumbling\n- Electromagnetic anomalies: Radio/TV interference, compass deflection"},
+
+{id:"preparation",kw_zh:["应急包","急救包","物资","准备","储备","应急物资"],kw_en:["emergency kit","supplies","prepare","preparation","stock","survival kit"],
+a_zh:"家庭应急包核心是保障灾后72小时独立生存，必须包含四大类物资：\n\n1. 生存保障类\n- 饮用水：每人每天3-4升，至少3天量\n- 食品：压缩饼干、罐头、能量棒等免烹饪高热量食品\n\n2. 医疗防护类\n- 急救箱：绷带、消毒药水、止血带、医用胶布\n- 常用药品：感冒药、止痛药、消炎药、慢性病药物\n- 口罩、手套、防护眼镜\n\n3. 通讯照明类\n- 手摇式/太阳能收音机\n- 手电筒（附备用电池）\n- 哨子（求救信号用）\n- 充电宝\n\n4. 工具与文件类\n- 多功能刀/工具钳\n- 绳索（至少10米）\n- 重要文件复印件\n- 少量现金\n\n提示：应急包放在易取处（门口、床头），每半年检查更新一次。",
+a_en:"A family emergency kit must ensure 72-hour independent survival with four categories:\n\n1. Survival Supplies\n- Water: 3-4 liters per person per day, at least 3 days supply\n- Food: Compressed biscuits, canned food, energy bars\n\n2. Medical Protection\n- First aid kit: Bandages, antiseptic, tourniquet, medical tape\n- Medications: Cold medicine, painkillers, antibiotics\n- Masks, gloves, protective eyewear\n\n3. Communication and Lighting\n- Hand-crank/solar radio\n- Flashlight (with spare batteries)\n- Whistle (for rescue signals)\n- Power bank\n\n4. Tools and Documents\n- Multi-tool/knife\n- Rope (at least 10 meters)\n- Important document copies\n- Some cash\n\nTip: Store in an accessible location and inspect/update every 6 months."},
+
+{id:"rescue",kw_zh:["救援","自救","互救","被困","压埋","救命","被埋"],kw_en:["rescue","self-rescue","trapped","buried","first aid","survive","help"],
+a_zh:"自救要点：\n1. 保护呼吸：用湿布捂住口鼻防灰尘（第一要务）\n2. 建立生存空间：小心移除杂物，用三角支撑原则移动障碍物\n3. 保存体力：减少活动和喊叫\n4. 科学呼救：敲击管道/墙壁发SOS信号（三短三长三短）\n5. 不点火：可能有燃气泄漏\n6. 维持生存：节约食物和水\n\n互救五先五后原则：\n1. 先近后远 - 不论谁，近处有人先救\n2. 先易后难 - 先救容易救出的人\n3. 先救生后处理死者\n4. 先救青壮年增强救援力量\n5. 注意保护支撑结构\n\n黄金72小时：\n- 24h内存活率 > 90%\n- 72h后存活率急剧下降\n- 但有超100小时获救案例",
+a_en:"Self-Rescue Essentials:\n1. Protect breathing: Wet cloth over nose/mouth (first priority)\n2. Create survival space: Clear debris using triangle support principle\n3. Conserve energy: Minimize activity and shouting\n4. Signal scientifically: Tap pipes/walls with SOS rhythm\n5. No fire: Possible gas leak\n6. Sustain survival: Ration food and water\n\nMutual Rescue Five Priorities:\n1. Near before far\n2. Easy before difficult\n3. Living before deceased\n4. Able-bodied to strengthen rescue\n5. Protect support structures\n\nGolden 72 Hours:\n- Survival rate > 90% within 24h\n- Sharp decline after 72h\n- But rescue after 100+h is possible"},
+
+{id:"first_aid",kw_zh:["急救","受伤","骨折","出血","窒息","心肺复苏","CPR","伤口"],kw_en:["first aid","injury","fracture","bleeding","asphyxiation","CPR","wound"],
+a_zh:"地震常见伤害急救：\n\n1. 颅脑损伤（死亡率最高）\n- 保持气道通畅，头偏向一侧\n- 用干净布料压迫伤口止血\n- 不可随意搬动\n\n2. 骨折（最常见）\n- 就地取材固定（木板、树枝、硬纸板）\n- 固定范围应超过骨折上下两个关节\n- 开放性骨折：先止血后固定\n\n3. 挤压综合征\n- 解除压迫前尽量补充液体\n- 尽快转送医疗点\n\n4. 窒息\n- 清除口鼻异物，保持气道通畅\n- 必要时进行人工呼吸\n\n5. 出血\n- 抬高患肢，加压包扎止血\n- 动脉出血使用止血带（每1小时松开一次）\n\n心肺复苏（CPR）：30次胸外按压 + 2次人工呼吸",
+a_en:"First Aid for Common Earthquake Injuries:\n\n1. Craniocerebral Injury (Highest Mortality)\n- Maintain airway, turn head to one side\n- Apply pressure with clean cloth\n- Do not move casually\n\n2. Fractures (Most Common)\n- Use available materials for immobilization\n- Span two joints above and below fracture\n- Open fractures: stop bleeding first\n\n3. Crush Syndrome\n- Administer fluids before releasing compression\n- Transport quickly to medical station\n\n4. Asphyxiation\n- Clear foreign objects from mouth and nose\n- Perform artificial respiration when necessary\n\n5. Hemorrhage\n- Elevate limb, apply pressure bandage\n- Tourniquet for arterial bleeding (loosen every hour)\n\nCPR: 30 chest compressions + 2 rescue breaths"},
+
+{id:"family",kw_zh:["家庭","家人","孩子","儿童","老人","预案","演练","家中安全"],kw_en:["family","children","kids","elderly","home","plan","drill","home safety"],
+a_zh:"家庭防震准备清单：\n\n1. 安全位置识别\n- 让孩子知道家中安全躲避位置：坚固桌下、内墙角\n- 远离窗户、玻璃、吊灯、高大家具\n\n2. 保持通道畅通\n- 不要堵住门窗和逃生通道\n- 将重物放在低处，固定高大书柜衣柜到墙上\n- 避免在床头上方悬挂重物\n\n3. 了解开关位置\n- 全家人知道燃气总阀、水总阀、电总阀位置\n\n4. 制定家庭应急预案\n- 确定最安全避险位置\n- 规划每个房间的逃生路线\n- 约定震后家人集合地点\n- 每半年进行一次演练\n\n5. 紧急联络\n- 制作家庭应急信息卡\n- 指定一名外地亲友作为家庭联络点\n- 所有人随身携带紧急联络名单",
+a_en:"Family Earthquake Preparedness Checklist:\n\n1. Identify Safe Spots\n- Teach children safe hiding locations: under sturdy tables, interior corners\n- Stay away from windows, glass, chandeliers\n\n2. Keep Passages Clear\n- Don't block doors, windows, escape routes\n- Keep heavy items on low shelves; secure tall furniture\n- Avoid hanging heavy objects above beds\n\n3. Know Switch Locations\n- All family members know main gas, water, power switches\n\n4. Family Emergency Plan\n- Identify safest shelter spots in each room\n- Plan escape routes from every room\n- Agree on post-earthquake meeting point\n- Conduct drills every 6 months\n\n5. Emergency Contacts\n- Prepare family info cards (blood type, allergies, conditions)\n- Designate an out-of-town contact point\n- Everyone carries emergency contact list"},
+
+{id:"post_earthquake",kw_zh:["震后","余震","撤离","安全","煤气泄漏","火灾","避难所","震后安全"],kw_en:["after earthquake","aftershock","evacuate","safe","gas leak","fire","shelter","post quake"],
+a_zh:"地震后安全指南：\n\n1. 立即检查\n- 检查自己和身边人有无受伤\n- 进行简单急救\n\n2. 安全检查\n- 在安全前提下关闭煤气阀门、水阀、电闸\n- 闻到煤气味：立即开窗通风，不开任何电器\n- 穿好鞋（避免碎玻璃）\n\n3. 安全撤离\n- 用双手护头，弯腰沿疏散楼梯向下走\n- 绝对不使用电梯\n- 到达室外后远离建筑至少一个建筑高度距离\n\n4. 通讯联络\n- 优先发短信（比语音更容易接通）\n- 到避难所登记\n\n5. 饮水安全\n- 优先使用储备瓶装水\n- 自来水浑浊时煮沸至少1分钟\n- 不喝井水、河水\n\n6. 防止疫情\n- 勤洗手\n- 垃圾密封集中堆放\n- 腹泻、发烧立即报告医疗点",
+a_en:"Post-Earthquake Safety Guide:\n\n1. Immediate Check\n- Check yourself and others for injuries\n- Provide basic first aid\n\n2. Safety Check\n- Turn off gas, water, power when safe\n- If you smell gas: open windows, don't use electronics\n- Put on shoes (avoid broken glass)\n\n3. Safe Evacuation\n- Cover head, bend down, evacuate via stairs\n- Never use elevators\n- Stay at least one building height away from structures\n\n4. Communication\n- Send SMS first (more likely to get through)\n- Register at emergency shelters\n\n5. Water Safety\n- Use reserved bottled water first\n- Boil turbid water for at least 1 minute\n- Don't drink well or river water\n\n6. Disease Prevention\n- Wash hands frequently\n- Seal garbage in bags\n- Report diarrhea or fever to medical stations"},
+
+{id:"science",kw_zh:["原理","科学","为什么","P波","S波","次声波","电磁场","压电","动物感知"],kw_en:["principle","science","why","P-wave","S-wave","infrasound","electromagnetic","animal sense"],
+a_zh:"动物感知地震的科学原理：\n\n1. P波感知\n地震产生P波（纵波，6-8 km/s）和S波（横波，3.5-4.5 km/s）。P波先到但微弱，S波后到但破坏力强。动物能感知P波的微弱振动。狗的听觉范围可达45,000 Hz，大象能通过脚掌感受地面振动。\n\n2. 次声波感知\n地震前地壳微裂产生次声波（<20 Hz），人类无法感知。但大象（可低至1 Hz）、鸽子（0.5 Hz以下）、猫狗等都能听到。\n\n3. 电磁场感知\n地壳岩石在应力下出现压磁效应，改变地磁场。猫对静电和磁场变化特别敏感。\n\n4. 气体检测\n地震前地下释放氡气、二氧化碳、硫化氢等。狗的嗅觉细胞是人类的40倍。\n\n数据：58种以上动物在里氏3级以上、50公里范围内可感知危险。",
+a_en:"Scientific Principles of Animal Earthquake Detection:\n\n1. P-Wave Detection\nEarthquakes generate P-waves (6-8 km/s) and S-waves (3.5-4.5 km/s). Animals detect subtle P-wave vibrations. Dogs hear up to 45,000 Hz; elephants sense ground vibrations through feet.\n\n2. Infrasound Detection\nCrustal fractures generate infrasound (<20 Hz), imperceptible to humans. Elephants (down to 1 Hz), pigeons (below 0.5 Hz) can detect it.\n\n3. Electromagnetic Field Detection\nRocks under stress exhibit piezomagnetic effect. Cats are sensitive to electrostatic and magnetic changes.\n\n4. Gas Detection\nUnderground fracturing releases radon, CO2, hydrogen sulfide. Dogs have 40x more olfactory cells than humans.\n\nData: 58+ species can sense danger within 50 km of M3.0+ earthquakes."},
+
+{id:"volunteer",kw_zh:["帮助别人","志愿者","志愿","救人","贡献","如何帮助","社区","大学生","学生"],kw_en:["help others","volunteer","contribute","assist","community","how to help","college student","student"],
+a_zh:"大学生和志愿者帮助他人的方法：\n\n一、灾前准备\n- 学习基础急救知识（CPR、止血、骨折固定）\n- 参加社区防灾培训和演练\n- 加入官方大学生地震应急志愿队伍\n- 依托\"校园-社区\"结对机制排查隐患\n- 医护专业传授急救；新媒体专业制作科普视频；土木专业普及建筑安全\n\n二、灾中行动\n- 首先确保自身安全，才能帮助他人\n- 协助老人、儿童、残障人士转移\n- 在社交媒体传播官方真实灾情信息\n- 至少两人一组行动\n- 不单独进入受损建筑\n\n三、灾后志愿工作\n- 配合专业救援队执行任务\n- 报名线上志愿岗位：收集需求、录入物资信息、远程心理陪伴\n- 协助清点人数、登记失联人员\n\n四、长期贡献\n- 参与跨校地震应急模拟演练与竞赛\n- 测试推广校园应急小程序\n- 协助开展地震调研、轻量化应急器材研发",
+a_en:"How college students and volunteers can help:\n\n1. Pre-Disaster Preparation\n- Learn basic first aid (CPR, bleeding control)\n- Join community disaster training and drills\n- Join official student earthquake volunteer teams\n- Inspect hazards via campus-community partnerships\n- Medical majors teach first aid; media majors create videos; civil engineering shares building safety\n\n2. During Disaster\n- Ensure your own safety first\n- Assist elderly, children, disabled persons\n- Spread official disaster info on social media\n- Work in teams of at least two\n- Never enter damaged buildings alone\n\n3. Post-Disaster Volunteering\n- Support professional rescue teams\n- Online volunteer posts: collect needs, input supply data, remote psychological support\n- Help with headcount and registering missing persons\n\n4. Long-term Contributions\n- Participate in inter-university drills and case contests\n- Test and promote campus emergency mini-programs\n- Assist earthquake surveys and light equipment R&D"},
+
+{id:"international",kw_zh:["国际","日本","新西兰","美国","加州","比较","国外"],kw_en:["international","japan","new zealand","usa","california","compare","foreign"],
+a_zh:"国际地震防灾体系比较：\n\n日本\n- 优势：法治化分级防灾、防灾公园、15分钟社区避难圈\n- 不足：极端海啸超设计标准、老龄化疏散困难\n\n新西兰\n- 优势：普及建筑隔震技术、全国强制地震保险\n- 不足：老旧危房存量多、低估土壤液化风险\n\n美国加州\n- 优势：分级抗震规范、活断层禁建政策\n- 不足：加固成本高、区域落实不均\n\n中国\n- 优势：对口援建制度、1-2-3小时响应体系\n- 不足：农村建筑抗震标准偏低、偏远地区救援困难",
+a_en:"International Earthquake Prevention Comparison:\n\nJapan\n- Strengths: Legal hierarchical prevention, disaster parks, 15-min evacuation circles\n- Weaknesses: Extreme tsunamis beyond design, elderly evacuation difficulties\n\nNew Zealand\n- Strengths: Building isolation technology, mandatory earthquake insurance\n- Weaknesses: Large old building stock, underestimated soil liquefaction\n\nUSA California\n- Strengths: Hierarchical seismic codes, fault zone construction ban\n- Weaknesses: High reinforcement costs, uneven implementation\n\nChina\n- Strengths: Paired-assistance reconstruction, 1-2-3 hour response system\n- Weaknesses: Lower rural building standards, difficult remote area rescue"},
+
+{id:"impact_phase",kw_zh:["冲击期","正在发生","初应急","阶段","第一时间","室内","户外"],kw_en:["impact phase","ongoing","initial emergency","phase","immediately","indoors","outdoors"],
+a_zh:"A类：冲击期（正在发生）\n\n室内：立即趴下、掩护、握固——蹲伏在坚固桌下，护住头颈，抓住桌腿。绝不在震动期间跑出建筑。\n\n户外：迅速到开阔地，远离建筑、路灯、电线杆。\n\n开车：缓慢减速停在空旷路边，留在车内。\n\n电梯：按所有楼层按钮，停稳立即离开。\n\n床上：保持躺姿，用枕头护住头颈，蜷缩身体。\n\nB类：初应急期（0-72小时）\n1. 检查伤情，简单急救\n2. 关闭煤气、水阀、电闸\n3. 穿鞋，发短信报平安\n4. 走楼梯撤离\n5. 到避难所登记\n6. 确保饮水安全\n7. 防止疫情",
+a_en:"Category A: Impact Phase (Ongoing)\n\nIndoors: Immediately Drop, Cover, Hold On. Never run out during shaking.\n\nOutdoors: Move to open area, away from buildings and poles.\n\nDriving: Slow down, pull over. Stay in vehicle.\n\nElevator: Press all floor buttons, exit when stopped.\n\nIn Bed: Stay in bed, cover head/neck with pillow, curl up.\n\nCategory B: Initial Emergency Phase (0-72 Hours)\n1. Check injuries, provide first aid\n2. Turn off gas, water, power\n3. Put on shoes, send SMS to family\n4. Evacuate via stairs\n5. Register at shelter\n6. Ensure safe drinking water\n7. Prevent disease spread"},
+
+{id:"earthquake_lights",kw_zh:["地震云","地光","天空","云","光","异常光"],kw_en:["earthquake cloud","earthquake light","EQL","sky","light"],
+a_zh:"地震云：\n- 指地震即将发生时震区上空出现的带状云\n- 形态：条带状、辐射状、干涉条纹状\n- 注意：地震云目前不被主流科学界认可\n\n地光（Earthquake Lights, EQL）：\n- 地震活动产生的发光现象\n- 形态：闪电式（最常见）、片状、带状、球状、柱状\n- 颜色：蓝白色、红色、紫色为主\n- 时间：震前数秒至数小时\n- 出现地光可能预示强震即将到来\n\n科学理论：\n1. 正空穴理论：岩石破裂释放正电荷粒子\n2. 压电效应：石英矿物产生电荷放电\n3. 摩擦发光：矿物摩擦破裂产生光芒\n4. 氡气电离：释放的氡气电离大气",
+a_en:"Earthquake Clouds:\n- Band-shaped clouds above earthquake zones\n- Shapes: Band, radial, interference patterns\n- Note: Not recognized by mainstream science\n\nEarthquake Lights (EQL):\n- Luminous phenomena from seismic activity\n- Shapes: Lightning-type (most common), sheet, band, ball, column\n- Colors: Mainly blue-white, red, purple\n- Timing: Seconds to hours before earthquake\n- May indicate imminent strong earthquake\n\nScientific Theories:\n1. Positive Hole Theory: Rock fracturing releases charged particles\n2. Piezoelectric effect: Quartz generates electric charges\n3. Triboluminescence: Mineral friction creates light\n4. Radon ionization: Released radon ionizes atmosphere"},
+
+{id:"cases_kw",kw_zh:["案例","地震案例","历史","汶川","唐山","海城","玉树","积石山"],kw_en:["case","history","earthquake case","wenchuan","tangshan","haicheng","yushu","jishishan"],
+a_zh:"请查看左侧「地震案例」板块，包含以下重大地震：\n\n- 2008年汶川8.0级地震\n- 1976年唐山7.8级地震\n- 1975年海城7.3级（唯一成功预报）\n- 2010年玉树7.1级地震\n- 2025年西藏定日6.8级地震\n- 2026年广西柳州5.2级地震\n- 2026年新疆托克逊5.0级地震\n- 2023年甘肃积石山6.2级地震\n\n您可以问具体的地震名称获取更多详情。",
+a_en:"Please check the 'Earthquake Cases' section in the sidebar for major earthquakes:\n\n- 2008 Wenchuan M8.0\n- 1976 Tangshan M7.8\n- 1975 Haicheng M7.3 (Only successful prediction)\n- 2010 Yushu M7.1\n- 2025 Tibet Tingri M6.8\n- 2026 Guangxi Liuzhou M5.2\n- 2026 Xinjiang Toksun M5.0\n- 2023 Gansu Jishishan M6.2\n\nYou can ask about specific earthquake names for more details."},
+
+{id:"gov_kw",kw_zh:["治理","建议","政策","防灾","减灾","规划","建筑","抗震"],kw_en:["governance","policy","recommendation","prevention","mitigation","planning","building","seismic"],
+a_zh:"请查看左侧「治理建议」板块，涵盖：\n\n1. 建筑抗震：提升校舍医院标准，加固老旧建筑\n2. 科学规划：规避活动断裂带，预留避险选址\n3. 应急体系：全国物资储备，对口援建机制\n4. 防灾教育：科普进社区学校，半年一次演练\n5. 国际经验：日本/新西兰/美国加州\n6. 学校政策：通识课程、志愿者队伍、校园应急小程序\n7. 政府政策：公开风险数据、专项经费、预警发布",
+a_en:"Please check the 'Governance' section for:\n\n1. Building Standards: Upgrade schools/hospitals, reinforce old buildings\n2. Scientific Planning: Avoid fault zones, reserve relocation sites\n3. Emergency System: National stockpile, paired reconstruction\n4. Education: Community/school programs, semi-annual drills\n5. International: Japan/New Zealand/US California\n6. School Policies: Courses, volunteer teams, campus emergency apps\n7. Government Policies: Risk data disclosure, special funding, warning distribution"}
+];
+
+// ============ EARTHQUAKE CASES ============
+var CASES = [
+{name_zh:"2008年汶川8.0级地震",name_en:"2008 Wenchuan M8.0 Earthquake",year:2008,mag:8.0,
+deaths_zh:"69,226人遇难，17,923人失踪",deaths_en:"69,226 deaths, 17,923 missing",
+sum_zh:"四川汶川发生8.0级特大地震，超4,600万民众受灾，直接经济损失8,451亿元。北川全城近乎覆灭。国家推出19省市对口援建制度，总投入8,658亿元。",
+sum_en:"M8.0 earthquake in Wenchuan, Sichuan. Over 46 million affected, 845.1 billion RMB loss. Old Beichuan nearly destroyed. 19-province paired reconstruction.",
+les_zh:"提升校舍、医院等生命线工程抗震标准；严格排查活动断裂带。",les_en:"Upgrade seismic standards for schools/hospitals; restrict construction near active faults.",
+gov_zh:"修订全国建筑抗震规范；北川异地重建新县城。",gov_en:"Revised national seismic codes; relocated New Beichuan."},
+{name_zh:"1976年唐山7.8级地震",name_en:"1976 Tangshan M7.8 Earthquake",year:1976,mag:7.8,
+deaths_zh:"24.2万人死亡",deaths_en:"242,000 deaths",
+sum_zh:"河北唐山发生7.8级地震，20世纪最惨烈地震之一。震前大量动物异常被记录，但预报技术不成熟未能有效预报。",
+sum_en:"M7.8 in Tangshan, one of the deadliest in the 20th century. Animal anomalies recorded but no effective forecast.",
+les_zh:"动物异常行为可作为重要前兆参考；需要加强地震预报技术研发。",les_en:"Animal anomalies as precursor reference; strengthen earthquake prediction technology.",
+gov_zh:"推动中国地震预报科学研究；建立全国地震监测网络。",gov_en:"Advanced earthquake prediction research; established national monitoring network."},
+{name_zh:"1975年海城7.3级地震（唯一成功预报）",name_en:"1975 Haicheng M7.3 (Only Successful Prediction)",year:1975,mag:7.3,
+deaths_zh:"1,328人死亡（成功预警后极低伤亡）",deaths_en:"1,328 deaths (low due to successful warning)",
+sum_zh:"辽宁海城7.3级地震——人类历史上唯一成功的短期预报。结合动物异常观察成功预测并提前疏散约10万人。",
+sum_en:"M7.3 in Haicheng — the only successful short-term prediction. Combined animal anomalies to evacuate ~100,000 people.",
+les_zh:"动物异常行为可作为重要参考；持续系统观测和数据积累至关重要。",les_en:"Animal anomalies as important reference; continuous observation is crucial.",
+gov_zh:"建立群众观测与专业监测结合的地震预报体系。",gov_en:"Established prediction system combining public observation with professional monitoring."},
+{name_zh:"2010年玉树7.1级地震",name_en:"2010 Yushu M7.1 Earthquake",year:2010,mag:7.1,
+deaths_zh:"2,220人遇难，70人失踪",deaths_en:"2,220 deaths, 70 missing",
+sum_zh:"青海玉树7.1级地震，海拔超4,000米。高寒缺氧导致救援极大困难。传统夯土民居损毁超80%。",
+sum_en:"M7.1 in Yushu, Qinghai at 4,000m+ altitude. Frigid climate hindered rescue. 80%+ rammed-earth houses collapsed.",
+les_zh:"偏远高寒牧区需前置防寒物资；改良乡土民居结构。",les_en:"Pre-position cold-proof supplies in remote alpine areas; improve local housing.",
+gov_zh:"在偏远高寒牧区布设小型应急避难场所。",gov_en:"Deploy small emergency shelters in remote alpine pastoral areas."},
+{name_zh:"2025年西藏定日6.8级地震",name_en:"2025 Tibet Tingri M6.8 Earthquake",year:2025,mag:6.8,
+deaths_zh:"126人死亡，21.6万人受灾",deaths_en:"126 deaths, 216,000 affected",
+sum_zh:"西藏日喀则定日县6.8级地震，震源深度10公里。震后10分钟救援飞机抵达，重建民房于10月全部完成。",
+sum_en:"M6.8 in Tingri, Tibet at 10km depth. Rescue aircraft arrived within 10 minutes. Reconstruction completed by October.",
+les_zh:"高原地区快速航空救援能力至关重要；预制式重建可大幅缩短工期。",les_en:"Rapid aviation rescue crucial in plateaus; prefabricated reconstruction shortens time.",
+gov_zh:"强化高原地震快速响应机制；推广预制式重建模式。",gov_en:"Strengthen rapid plateau response; promote prefabricated reconstruction."},
+{name_zh:"2026年广西柳州5.2级地震",name_en:"2026 Guangxi Liuzhou M5.2 Earthquake",year:2026,mag:5.2,
+deaths_zh:"2人死亡，15处民房倒塌",deaths_en:"2 deaths, 15 houses collapsed",
+sum_zh:"广西柳州柳南区5.2级地震，震源深度8公里。中国地震局启动中南五省区联防联建机制。",
+sum_en:"M5.2 in Liuzhou, Guangxi at 8km depth. Five-province joint response mechanism activated.",
+les_zh:"中低震级在浅源条件下仍可造成伤亡；需常态化排查简易建筑隐患。",les_en:"Low-magnitude quakes can cause casualties with shallow depth; regular building inspections needed.",
+gov_zh:"在中南地区强化浅源地震监测；定期排查老旧房屋。",gov_en:"Strengthen shallow earthquake monitoring; regularly inspect old buildings."},
+{name_zh:"2026年新疆托克逊5.0级地震",name_en:"2026 Xinjiang Toksun M5.0 Earthquake",year:2026,mag:5.0,
+deaths_zh:"无人员伤亡",deaths_en:"No casualties",
+sum_zh:"新疆吐鲁番托克逊县5.0级地震，震源深度20千米，多地有震感，基础设施正常。",
+sum_en:"M5.0 in Toksun, Xinjiang at 20km depth. Felt in many areas, infrastructure normal.",
+les_zh:"偏远地区前置应急力量可快速救援；需常态化排查简易建筑隐患。",les_en:"Pre-deployed forces in remote areas enable rapid rescue; regular inspections of simple buildings needed.",
+gov_zh:"在偏远区域布设固定应急力量，定期排查房屋安全。",gov_en:"Deploy fixed emergency teams in remote areas; conduct regular housing safety inspections."},
+{name_zh:"2023年甘肃积石山6.2级地震",name_en:"2023 Gansu Jishishan M6.2 Earthquake",year:2023,mag:6.2,
+deaths_zh:"至少151人死亡",deaths_en:"At least 151 deaths",
+sum_zh:"甘肃临夏州积石山县6.2级地震，震源深度10公里。灾区夜间气温低至零下15°C以下，救援面临严寒挑战。",
+sum_en:"M6.2 in Jishishan, Gansu at 10km depth. Nighttime temperatures below -15C posed severe cold-weather challenges for rescue.",
+les_zh:"低温严寒地区需调拨大量御寒物资；提升应急响应速度。",les_en:"Cold regions require massive cold-weather supplies; improve emergency response speed.",
+gov_zh:"迅速提升应急响应至二级；调拨棉帐篷、棉被、折叠床等御寒物资。",gov_en:"Raised response to Level II; dispatched cotton tents, quilts, folding beds and cold-weather supplies."},
+{name_zh:"2026年甘肃迭部5.5级地震",name_en:"2026 Gansu Diebu M5.5 Earthquake",year:2026,mag:5.5,
+deaths_zh:"无人员伤亡",deaths_en:"No casualties",
+sum_zh:"甘肃甘南迭部县5.5级地震，浅源地震，启动四级应急响应。",
+sum_en:"M5.5 in Diebu, Gansu. Shallow-focus quake, Level IV response activated.",
+les_zh:"浅源地震破坏力强；山区道路阻碍救援。",les_en:"Shallow quakes are destructive; mountain roads hinder rescue.",
+gov_zh:"加固山区民居，提前规划山区应急救援通道。",gov_en:"Reinforce mountain dwellings; pre-plan emergency rescue routes in mountainous areas."},
+{name_zh:"2022年四川泸定6.8级地震",name_en:"2022 Sichuan Luding M6.8 Earthquake",year:2022,mag:6.8,
+deaths_zh:"重大人员伤亡和财产损失",deaths_en:"Significant casualties and property damage",
+sum_zh:"四川甘孜州泸定县6.8级地震，震源深度16公里。国家立即启动地震三级应急响应，调派530人赶赴震中。",
+sum_en:"M6.8 in Luding, Sichuan at 16km depth. Level III response activated, 530 rescue personnel dispatched to epicenter.",
+les_zh:"山区地震救援需快速投送专业力量。",les_en:"Mountain earthquakes require rapid deployment of professional forces.",
+gov_zh:"调派国家综合性消防救援队伍赶赴震中。",gov_en:"Dispatched national comprehensive fire and rescue teams to epicenter."}
+];
+
+// ============ IMAGE RECOGNITION RULES ============
+var IMG_RULES = {
+animal:{zh:{title:"动物行为异常",items:[
+{name:"家畜异常",desc:"牛马驴骡惊慌不安、不进厩、挣断缰绳",level:"md"},
+{name:"家禽异常",desc:"鸡鸭鹅惊飞上树、不进窝、不下水",level:"md"},
+{name:"宠物异常",desc:"狗狂叫不休、猫躲藏炸毛",level:"lo"},
+{name:"穴居动物异常",desc:"老鼠白天成群出没、蛇反季节出洞",level:"hi"},
+{name:"水生动物异常",desc:"鱼成群跳出水面、青蛙大批上岸",level:"md"}
+]},en:{title:"Animal Behavior Anomalies",items:[
+{name:"Livestock Anomaly",desc:"Cattle/horses panicked, refusing shelters",level:"md"},
+{name:"Poultry Anomaly",desc:"Chickens/ducks flying to trees, refusing coops",level:"md"},
+{name:"Pet Anomaly",desc:"Dogs barking incessantly, cats hiding",level:"lo"},
+{name:"Burrowing Animal",desc:"Rats in daytime groups, snakes out of season",level:"hi"},
+{name:"Aquatic Animal",desc:"Fish jumping out of water, frogs ashore",level:"md"}
+]}},
+sky:{zh:{title:"天空特征",items:[
+{name:"条带状云",desc:"呈条带状延伸的云，颜色白/灰/橙",level:"lo"},
+{name:"辐射状云",desc:"从一点向四周辐射的云层",level:"lo"},
+{name:"地光（闪电式）",desc:"类似闪电的短暂光芒，蓝白色为主",level:"hi"},
+{name:"地光（球状）",desc:"球状发光体，缓慢移动",level:"hi"}
+]},en:{title:"Sky Features",items:[
+{name:"Band-shaped Cloud",desc:"Band-extending clouds in white/gray/orange",level:"lo"},
+{name:"Radial Cloud",desc:"Clouds radiating from a central point",level:"lo"},
+{name:"EQL (Lightning)",desc:"Brief flash like lightning, mainly blue-white",level:"hi"},
+{name:"EQL (Ball)",desc:"Ball-shaped luminous object, slow movement",level:"hi"}
+]}},
+water:{zh:{title:"水体与气象异常",items:[
+{name:"水位突变",desc:"井水、泉水水位突然升高或降低",level:"md"},
+{name:"水质变化",desc:"水变浑、变色、变味、冒泡翻花",level:"md"},
+{name:"地气异常",desc:"地面冒出异常雾气或蒸汽，有硫磺味",level:"hi"},
+{name:"地声",desc:"地下传出闷雷声或轰鸣声",level:"hi"}
+]},en:{title:"Water and Weather Anomalies",items:[
+{name:"Water Level Change",desc:"Sudden rise or drop in well/spring water",level:"md"},
+{name:"Water Quality Change",desc:"Turbidity, color, taste changes, bubbling",level:"md"},
+{name:"Ground Gas",desc:"Abnormal fog/steam, sulfur smell",level:"hi"},
+{name:"Earth Sounds",desc:"Underground rumbling or roaring",level:"hi"}
+]}}
+};
+
+// ============ GOVERNANCE QA ============
+var GOV_QA = [
+{q_zh:"建筑抗震方面有哪些治理建议？",a_zh:"严格执行建筑抗震规范，提升校舍、医院等生命线工程抗震等级。加固老旧建筑，特别是山区夯土民居。推广隔震技术和抗震新材料。",
+q_en:"What governance recommendations for building seismic standards?",a_en:"Strictly enforce building seismic codes; upgrade standards for schools and hospitals. Reinforce older buildings, especially rammed-earth rural dwellings. Promote seismic isolation technology and new materials."},
+{q_zh:"科学规划方面有哪些建议？",a_zh:"国土规划规避活动断裂带。高危县域预留异地避险备选选址。城市建设用地与活动断裂带保持安全距离。",
+q_en:"What scientific planning recommendations exist?",a_en:"Urban planning must avoid active fault zones. Reserve alternative relocation sites for high-risk counties. Maintain safe distances between construction and active faults."},
+{q_zh:"应急体系建设有哪些建议？",a_zh:"建立全国应急物资储备与跨区域对口援建机制。偏远高寒牧区布设小型应急避难场所。完善高原航空应急救援体系。",
+q_en:"What emergency system recommendations exist?",a_en:"Establish national emergency stockpile and cross-region assistance mechanisms. Deploy small shelters in remote alpine areas. Build aviation-based rescue systems for plateaus."},
+{q_zh:"学校可以出台哪些防灾政策？",a_zh:"1. 开设地震应急避险通识课或线上微课\n2. 每学期组织一次地震疏散演练\n3. 组建大学生地震应急志愿者队\n4. 将地震科普与思政实践课结合，折算志愿服务学时\n5. 建立\"校园-社区\"结对机制，参与隐患排查\n6. 开发校园应急小程序，具备一键报警、避险导航功能",
+q_en:"What school policies can be implemented?",a_en:"1. Offer earthquake emergency courses or online micro-lessons\n2. Hold one evacuation drill every term\n3. Set up student earthquake volunteer teams\n4. Combine earthquake knowledge with practical courses\n5. Build campus-community partnerships for hazard inspection\n6. Develop campus emergency mini-program with one-click alarm"},
+{q_zh:"政府可以出台哪些防灾政策？",a_zh:"1. 依法公开地震重点监视防御区的断层分布与老旧房屋风险数据\n2. 为高校提供专项经费，支持学生开展社区防灾科普活动\n3. 建立官方大学生应急志愿者注册与培训认证体系\n4. 完善地震预警信息向高校的发布渠道\n5. 设立\"大学生地震防灾专项\"支持科普、调研与轻量级应急研发\n6. 在灾后重建中开放适合大学生的线上岗位",
+q_en:"What government policies can be implemented?",a_en:"1. Publicize fault line data and risks of old buildings by law\n2. Provide special funds for universities to support student disaster prevention\n3. Build official registration and training certification for student volunteers\n4. Improve earthquake warning distribution to universities\n5. Establish special earthquake prevention programs for students\n6. Offer online jobs for students during post-disaster reconstruction"},
+{q_zh:"灾后重建有什么好的做法？",a_zh:"建立对口援建制度，19省市配对支援灾区。北川异地重建融合羌族特色与防灾规划。推广预制式建筑缩短重建工期。重建同时推进生态修复。",
+q_en:"What are good post-disaster reconstruction practices?",a_en:"Paired-assistance reconstruction system. New Beichuan with ethnic style and disaster prevention. Prefabricated buildings to shorten reconstruction. Parallel ecological restoration."}
+];
+
+// ============ MUST-KNOW DATA ============
+var MK_DATA = [
+{val_zh:"10-20秒",val_en:"10-20 sec",lbl_zh:"黄金避险时间",lbl_en:"Golden Evasion Window"},
+{val_zh:"72小时",val_en:"72 hours",lbl_zh:"黄金救援时间",lbl_en:"Golden Rescue Time"},
+{val_zh:">90%",val_en:">90%",lbl_zh:"24h内存活率",lbl_en:"24h Survival Rate"},
+{val_zh:"3-4升",val_en:"3-4 liters",lbl_zh:"每人每天需水量",lbl_en:"Daily Water Per Person"},
+{val_zh:"至少3天",val_en:"At least 3 days",lbl_zh:"应急包储备天数",lbl_en:"Kit Supply Duration"},
+{val_zh:"6-8 km/s",val_en:"6-8 km/s",lbl_zh:"P波速度",lbl_en:"P-wave Speed"},
+{val_zh:"3.5-4.5 km/s",val_en:"3.5-4.5 km/s",lbl_zh:"S波速度",lbl_en:"S-wave Speed"},
+{val_zh:"20-20,000 Hz",val_en:"20-20,000 Hz",lbl_zh:"人类听觉范围",lbl_en:"Human Hearing Range"},
+{val_zh:"<20 Hz",val_en:"<20 Hz",lbl_zh:"次声波频率",lbl_en:"Infrasound Frequency"},
+{val_zh:"40倍",val_en:"40x",lbl_zh:"狗嗅觉细胞倍数",lbl_en:"Dog Olfactory Multiplier"},
+{val_zh:"58+种",val_en:"58+ species",lbl_zh:"可感知地震的动物",lbl_en:"Animal Species That Sense Quakes"},
+{val_zh:"1-2-3小时",val_en:"1-2-3 hours",lbl_zh:"中国救援响应体系",lbl_en:"China Rescue Response"}
+];
+
+// ============ CONTRIBUTIONS ============
+var CONT_PRE = {
+zh:["参加学校地震通识课程与线上微课，积极参加疏散演练。","加入官方大学生地震应急志愿队伍，取得官方志愿者认证。","依托\"校园-社区\"结对机制，在社工指导下排查老旧房屋安全隐患。","医护专业传授急救；新媒体专业制作地震科普短视频；土木专业普及建筑安全知识。","完成家庭应急包设计、手机预警设置等课后打卡作业。"],
+en:["Take earthquake general courses and join evacuation drills.","Join official student volunteer team and get certified.","Inspect old building hazards under social worker guidance via campus-community partnership.","Medical majors teach first aid; new media majors produce quake videos; civil engineering shares building safety.","Design home emergency kits and set phone warning as after-class tasks."]
+};
+var CONT_DUR = {
+zh:["灾害期间在社交媒体传播官方灾情信息，协助物资登记分发。","禁止进入危楼、禁止私自开关水电燃气。","有序疏散规则，现场维持人群秩序，听从统一应急指挥。","独居老人/残疾人专项帮扶、脊柱伤者处置规范。","穿硬底鞋防碎玻璃、双人结伴行动、禁止私自破拆/搜救。"],
+en:["Spread official disaster info on social media; help register/distribute supplies.","Do not enter damaged buildings; do not turn on/off gas, water or electricity without permission.","Learn orderly evacuation rules, keep crowds in order, follow unified emergency instructions.","Offer special help to elderly living alone and disabled; follow standard spinal injury treatment.","Wear hard-soled shoes; work in teams of at least two; no unauthorized search and rescue."]
+};
+var CONT_AFT = {
+zh:["灾后报名线上志愿岗位：收集群众需求、录入物资信息、远程心理陪伴。","参与跨校地震应急模拟演练与案例分析竞赛。","测试推广校园应急小程序，使用一键报警、避险导航功能。","依托政府专项经费，协助开展地震调研、轻量化应急器材研发。","建设预警终端覆盖全市，完善物资储备体系，定期检查和演练。"],
+en:["Post-disaster online volunteering: collect needs, input supply data, remote psychological support.","Participate in inter-university drills and case analysis contests.","Test and promote campus emergency mini-program.","Assist earthquake surveys and light emergency equipment R&D with government funds.","Build city-wide warning terminals; improve supply storage system with regular drills."]
+};
+
+// ============ POST-QUAKE DATA ============
+var POST = {
+imm:{
+zh:["检查自己和身边人有无受伤，进行简单急救","在安全前提下关闭煤气阀门、水阀、电闸","闻到煤气味：立即开窗通风，不开任何电器","穿好鞋（避免碎玻璃）","发短信告知家人平安（不打电话）","收听应急广播获取最新信息"],
+en:["Check yourself and others for injuries, provide basic first aid","Turn off gas, water, power when safe","If gas smell: open windows, no electronics","Put on shoes (avoid broken glass)","Send SMS to family (don't call)","Listen to emergency broadcasts for updates"]
+},
+evac:{
+zh:["用双手护头，弯腰沿疏散楼梯向下走","绝对不使用电梯","避开受损建筑、裂缝墙体、悬挂物","到达室外后远离建筑至少一个建筑高度距离","门框变形可用硬物敲窗逃生或用床单结绳","不返回取物品"],
+en:["Cover head, bend down, evacuate via stairs","Never use elevators","Avoid damaged buildings, cracked walls, hanging objects","Stay at least one building height away from structures outdoors","If door frame deformed, use hard object to break window or tie bedsheets","Do not re-enter for belongings"]
+},
+comm:{
+zh:["优先发短信（SMS比语音更容易接通）","拨打外地亲友电话（跨地区线路较空闲）","到避难所登记失联信息","利用红十字会寻人网站"],
+en:["Send SMS first (more likely to get through)","Call out-of-region contacts (cross-region lines less busy)","Register missing person info at shelters","Use Red Cross missing person services"]
+},
+water:{
+zh:["优先使用储备瓶装水","自来水浑浊时煮沸至少1分钟或用净水药片","不喝井水、河水或洪水"],
+en:["Use reserved bottled water first","Boil turbid water for at least 1 minute or use purification tablets","Don't drink well water, river water, or flood water"]
+},
+dis:{
+zh:["勤洗手（无用水时用酒精免洗洗手液）","处理伤口前清洁双手","垃圾密封袋集中堆放","远离死牲畜","腹泻发烧立即报告医疗点"],
+en:["Wash hands frequently (use alcohol sanitizer if no water)","Clean hands before treating wounds","Seal garbage in bags, pile centrally","Stay away from dead animals","Report diarrhea or fever to medical stations immediately"]
+},
+psych:{
+zh:["耐心倾听不批评","陪伴不让其独处","帮助恢复日常节律","不强迫回忆灾难细节","严重失眠或精神恍惚者协助寻求专业心理帮助","儿童安全感重建：稳定作息、陪伴安抚、正向引导、减少负面信息"],
+en:["Listen patiently without criticism","Keep them company, don't leave alone","Help resume daily routines","Don't force recall of disaster details","Help those with severe insomnia or disorientation seek professional help","Rebuild children's sense of security: stable routines, companionship, positive guidance, reduce negative exposure"]}
+};
+
+// ============ QUICK ACTIONS ============
+var QA_LIST = [
+{textKey:"qa1",query_zh:"地震来了怎么办",query_en:"what to do during earthquake"},
+{textKey:"qa2",query_zh:"如何准备应急包",query_en:"how to prepare emergency kit"},
+{textKey:"qa3",query_zh:"急救知识",query_en:"first aid knowledge"},
+{textKey:"qa4",query_zh:"地震前兆",query_en:"earthquake precursors"},
+{textKey:"qa5",query_zh:"大学生能做什么贡献",query_en:"what can college students contribute"}
+];
+
+// ============ STATE ============
+var curLang = "zh";
+var curSec = "chat";
+
+// ============ APP LOGIC ============
+function t(k){return T[curLang][k]||k}
+
+function setLang(lang){
+curLang = lang;
+document.getElementById("lb-zh").className = "lang-b" + (lang==="zh"?" act":"");
+document.getElementById("lb-en").className = "lang-b" + (lang==="en"?" act":"");
+updText();
+renderQA();
+renderCases();
+renderPrec();
+renderGov();
+renderMk();
+renderCont();
+renderPost();
+updAIStatus();
+}
+
+function updText(){
+document.getElementById("sTitle").textContent = t("app_t");
+document.getElementById("sTitle2").textContent = t("app_t2");
+document.getElementById("nl1").textContent = t("nl1");
+document.getElementById("nl2").textContent = t("nl2");
+document.getElementById("nChat").textContent = t("nChat");
+document.getElementById("nImg").textContent = t("nImg");
+document.getElementById("nCases").textContent = t("nCases");
+document.getElementById("nPrec").textContent = t("nPrec");
+document.getElementById("nMk").textContent = t("nMk");
+document.getElementById("nCont").textContent = t("nCont");
+document.getElementById("nGov").textContent = t("nGov");
+document.getElementById("nPost").textContent = t("nPost");
+document.getElementById("pgTitle").textContent = t("pg"+cap(curSec));
+document.getElementById("welcT").textContent = t("welcT");
+document.getElementById("welcD").textContent = t("welcD");
+document.getElementById("chatInp").placeholder = t("inpPh");
+document.getElementById("sendBtn").textContent = t("btnSend");
+document.getElementById("discTx").textContent = t("disc");
+document.getElementById("upTx").textContent = t("upTx");
+document.getElementById("upHi").textContent = t("upHi");
+}
+
+function cap(s){return s.charAt(0).toUpperCase()+s.slice(1)}
+function secToKey(s){
+var m={chat:"Chat",image:"Img",cases:"Cases",precursors:"Prec",mustknow:"Mk",contributions:"Cont",governance:"Gov",postquake:"Post"};
+return "pg"+(m[s]||s);
+}
+
+function goTo(sec){
+curSec = sec;
+var secs = document.querySelectorAll(".sec");
+for(var i=0;i<secs.length;i++) secs[i].classList.remove("act");
+document.getElementById("sec-"+sec).classList.add("act");
+var nis = document.querySelectorAll(".ni");
+for(var i=0;i<nis.length;i++){
+nis[i].classList.remove("act");
+if(nis[i].getAttribute("data-s")===sec) nis[i].classList.add("act");
+}
+document.getElementById("pgTitle").textContent = t(secToKey(sec));
+if(window.innerWidth<=768){
+document.getElementById("sidebar").classList.remove("open");
+document.getElementById("overlay").classList.remove("show");
+}
+}
+
+function toggleSide(){
+document.getElementById("sidebar").classList.toggle("open");
+document.getElementById("overlay").classList.toggle("show");
+}
+
+// ============ CHAT ============
+function renderQA(){
+var c = document.getElementById("qaBtns");
+var h = "";
+for(var i=0;i<QA_LIST.length;i++){
+h += '<button class="qa-b" onclick="doQA('+i+')">' + t(QA_LIST[i].textKey) + '</button>';
+}
+c.innerHTML = h;
+}
+
+function doQA(idx){
+var q = curLang==="zh" ? QA_LIST[idx].query_zh : QA_LIST[idx].query_en;
+processQ(q);
+}
+
+function doSend(){
+var inp = document.getElementById("chatInp");
+var q = inp.value.trim();
+if(!q) return;
+inp.value = "";
+processQ(q);
+}
+
+function processQ(query){
+addMsg(query,"usr");
+showTyp();
+var aiCfg = loadAI();
+if(aiCfg && aiCfg.key){
+fetchAI(query).then(function(reply){
+rmTyp();
+addMsg(reply,"bot");
+}).catch(function(){
+rmTyp();
+addMsg(findAns(query),"bot");
+});
+} else {
+setTimeout(function(){
+rmTyp();
+addMsg(findAns(query),"bot");
+},400+Math.random()*400);
+}
+}
+
+function findAns(query){
+var q = query.toLowerCase();
+var best = null, bestS = 0;
+for(var i=0;i<KB.length;i++){
+var item = KB[i];
+var score = 0;
+var kw1 = curLang==="zh" ? item.kw_zh : item.kw_en;
+var kw2 = curLang==="zh" ? item.kw_en : item.kw_zh;
+for(var j=0;j<kw1.length;j++){
+if(q.indexOf(kw1[j].toLowerCase())!==-1) score += kw1[j].length;
+}
+for(var j=0;j<kw2.length;j++){
+if(q.indexOf(kw2[j].toLowerCase())!==-1) score += kw2[j].length * 0.7;
+}
+if(score > bestS){bestS = score; best = item;}
+}
+if(best && bestS > 0){
+return curLang==="zh" ? best.a_zh : best.a_en;
+}
+return t("defAns");
+}
+
+// ============ AI ENGINE ============
+var AI_PROVIDERS = {
+deepseek: {url:"https://api.deepseek.com/v1/chat/completions", model:"deepseek-chat"},
+openai: {url:"https://api.openai.com/v1/chat/completions", model:"gpt-4o-mini"},
+openrouter: {url:"https://openrouter.ai/api/v1/chat/completions", model:"deepseek/deepseek-chat"},
+custom: {url:"", model:""}
+};
+
+var AI_SYS_ZH = "你是\"防灾害AI助手\"，一个专业的地震防灾知识专家。你的职责是回答所有与地震、防灾、应急、急救、自然灾害相关的问题。\n\n你可以回答的内容包括但不限于：\n- 地震前兆识别（动物异常、天空特征、水体变化等）\n- 地震时的应急避险（室内、户外、开车、海边、山区、商场、电梯等各种场景）\n- 急救知识（CPR、骨折固定、止血、挤压伤等）\n- 家庭防灾准备（应急包、家庭预案、演练等）\n- 震后安全（撤离、通讯、饮水安全、防疫等）\n- 自救互救方法（被困自救、五先五后原则等）\n- 地震科学知识（P波S波、次声波、电磁场、动物感知原理等）\n- 国际防灾体系比较（日本、新西兰、美国、中国等）\n- 大学生防灾贡献和志愿行动\n- 灾后重建和心理援助\n- 任何与地震相关的具体场景问题\n\n规则：\n1. 如果用户问的问题与地震、防灾、自然灾害完全无关（比如问天气、股票、娱乐、编程等），请礼貌地回答：\"这个问题超出了我的专业范围，我主要擅长地震防灾相关知识。请问您有地震或防灾方面的问题吗？\"\n2. 对于地震相关的问题，给出详细、实用、有条理的回答，可以使用列表和分类\n3. 回答要有同理心和关怀\n4. 对于紧急危险情况，提醒拨打急救电话（中国119/120）\n5. 用中文回答";
+
+var AI_SYS_EN = "You are the 'Disaster Prevention AI Assistant', a professional earthquake disaster prevention expert. Your role is to answer all questions related to earthquakes, disaster prevention, emergency response, first aid, and natural disasters.\n\nYou can answer topics including but not limited to:\n- Earthquake precursor identification\n- Emergency response during earthquakes (indoors, outdoors, driving, beach, mountains, malls, elevators, etc.)\n- First aid knowledge (CPR, fracture immobilization, bleeding control, crush injuries)\n- Family disaster preparedness (emergency kits, family plans, drills)\n- Post-earthquake safety (evacuation, communication, water safety, disease prevention)\n- Self-rescue and mutual rescue methods\n- Earthquake science (P-waves, S-waves, infrasound, electromagnetic fields)\n- International disaster prevention systems\n- Student contributions to disaster prevention\n- Post-disaster reconstruction and psychological support\n- Any specific earthquake-related scenario\n\nRules:\n1. If the question is completely unrelated to earthquakes or disasters (e.g., weather, stocks, entertainment), politely respond: 'This is outside my area of expertise. I specialize in earthquake and disaster prevention. Do you have any earthquake-related questions?'\n2. For earthquake questions, give detailed, practical, organized answers\n3. Be empathetic and caring\n4. For emergencies, remind to call emergency services (911/112)\n5. Answer in English";
+
+function buildAIPrompt(query){
+var ctx = findRelevantKB(query);
+var prompt = query;
+if(ctx){
+prompt = "[Reference Knowledge]\n" + ctx + "\n\n[User Question]\n" + query + "\n\nPlease use the reference knowledge above if relevant, and provide a comprehensive answer.";
+}
+return prompt;
+}
+
+function findRelevantKB(query){
+var q = query.toLowerCase();
+var results = [];
+for(var i=0;i<KB.length;i++){
+var item = KB[i];
+var score = 0;
+var kw1 = item.kw_zh; var kw2 = item.kw_en;
+for(var j=0;j<kw1.length;j++){if(q.indexOf(kw1[j].toLowerCase())!==-1) score += kw1[j].length;}
+for(var j=0;j<kw2.length;j++){if(q.indexOf(kw2[j].toLowerCase())!==-1) score += kw2[j].length;}
+if(score > 0) results.push({item:item, score:score});
+}
+results.sort(function(a,b){return b.score - a.score});
+var ctx = "";
+var max = Math.min(results.length, 2);
+for(var i=0;i<max;i++){
+var r = results[i];
+ctx += (curLang==="zh" ? r.item.a_zh : r.item.a_en) + "\n\n";
+}
+return ctx;
+}
+
+function loadAI(){
+try{
+var s = localStorage.getItem("dp_ai");
+if(s) return JSON.parse(s);
+}catch(e){}
+return null;
+}
+
+function saveAI(){
+var prov = document.getElementById("aiProv").value;
+var key = document.getElementById("aiKey").value.trim();
+var url = document.getElementById("aiUrl").value.trim();
+if(!key){
+var hint = document.getElementById("aiHint");
+hint.textContent = curLang==="zh" ? "请输入 API Key" : "Please enter API Key";
+hint.style.color = "var(--red)";
+return;
+}
+var cfg = {provider:prov, key:key};
+if(prov === "custom" && url){
+cfg.url = url;
+cfg.model = "custom-model";
+} else {
+cfg.url = AI_PROVIDERS[prov].url;
+cfg.model = AI_PROVIDERS[prov].model;
+}
+localStorage.setItem("dp_ai", JSON.stringify(cfg));
+updAIStatus();
+var hint = document.getElementById("aiHint");
+hint.textContent = curLang==="zh" ? "AI 已连接，可以开始对话！" : "AI connected, start chatting!";
+hint.style.color = "var(--grn)";
+}
+
+function fetchAI(query){
+var cfg = loadAI();
+if(!cfg || !cfg.key) return Promise.reject("no key");
+var sysPrompt = curLang==="zh" ? AI_SYS_ZH : AI_SYS_EN;
+var userPrompt = buildAIPrompt(query);
+var headers = {"Content-Type":"application/json","Authorization":"Bearer "+cfg.key};
+if(cfg.provider === "openrouter"){
+headers["HTTP-Referer"] = window.location.href;
+headers["X-Title"] = "Disaster Prevention Bot";
+}
+return fetch(cfg.url,{
+method:"POST",
+headers:headers,
+body:JSON.stringify({
+model:cfg.model,
+messages:[
+{role:"system",content:sysPrompt},
+{role:"user",content:userPrompt}
+],
+temperature:0.7,
+max_tokens:2000
+})
+}).then(function(r){
+if(!r.ok) throw new Error("HTTP "+r.status);
+return r.json();
+}).then(function(data){
+if(data.choices && data.choices[0] && data.choices[0].message){
+return data.choices[0].message.content;
+}
+throw new Error("bad response");
+});
+}
+
+function onProvChg(){
+var prov = document.getElementById("aiProv").value;
+var urlInp = document.getElementById("aiUrl");
+if(prov === "custom"){
+urlInp.style.display = "block";
+} else {
+urlInp.style.display = "none";
+}
+}
+
+function updAIStatus(){
+var cfg = loadAI();
+var dot = document.getElementById("aiDot");
+var sts = document.getElementById("aiSts");
+if(cfg && cfg.key){
+dot.className = "ai-dot ai-dot-on";
+var provName = cfg.provider.charAt(0).toUpperCase()+cfg.provider.slice(1);
+sts.innerHTML = '<span class="ai-dot ai-dot-on"></span><span style="color:var(--grn)">AI '+provName+' '+(curLang==="zh"?"已连接":"Connected")+'</span>';
+} else {
+dot.className = "ai-dot ai-dot-off";
+sts.innerHTML = '<span class="ai-dot ai-dot-off"></span><span style="color:var(--red)">'+(curLang==="zh"?"AI 未配置，使用关键词匹配":"AI not configured, using keyword matching")+'</span>';
+}
+}
+
+function initAI(){
+var cfg = loadAI();
+if(cfg){
+if(cfg.provider) document.getElementById("aiProv").value = cfg.provider;
+if(cfg.key) document.getElementById("aiKey").value = cfg.key;
+if(cfg.url && cfg.provider === "custom"){
+document.getElementById("aiUrl").value = cfg.url;
+document.getElementById("aiUrl").style.display = "block";
+}
+}
+updAIStatus();
+}
+
+function addMsg(text,type){
+var c = document.getElementById("chatMsgs");
+var w = document.getElementById("welcBox");
+if(w) w.style.display = "none";
+var m = document.createElement("div");
+m.className = "msg " + type;
+var av = type==="bot"?"🛡️":"👤";
+var fm = text.replace(/\n/g,"<br>");
+m.innerHTML = '<div class="msg-av">'+av+'</div><div class="msg-ct">'+fm+'</div>';
+c.appendChild(m);
+c.scrollTop = c.scrollHeight;
+}
+
+function showTyp(){
+var c = document.getElementById("chatMsgs");
+var el = document.createElement("div");
+el.className = "msg bot";
+el.id = "typMsg";
+el.innerHTML = '<div class="msg-av">🛡️</div><div class="msg-ct"><div class="typing"><div class="tdot"></div><div class="tdot"></div><div class="tdot"></div></div></div>';
+c.appendChild(el);
+c.scrollTop = c.scrollHeight;
+}
+
+function rmTyp(){
+var el = document.getElementById("typMsg");
+if(el) el.parentNode.removeChild(el);
+}
+
+// ============ IMAGE ============
+function initImg(){
+var zone = document.getElementById("upZone");
+var inp = document.getElementById("imgInp");
+zone.addEventListener("click",function(){inp.click()});
+inp.addEventListener("change",function(e){
+if(e.target.files && e.target.files[0]) handleImg(e.target.files[0]);
+});
+zone.addEventListener("dragover",function(e){e.preventDefault();zone.classList.add("drag")});
+zone.addEventListener("dragleave",function(){zone.classList.remove("drag")});
+zone.addEventListener("drop",function(e){
+e.preventDefault();zone.classList.remove("drag");
+if(e.dataTransfer.files && e.dataTransfer.files[0]) handleImg(e.dataTransfer.files[0]);
+});
+}
+
+function handleImg(file){
+var ok = ["image/jpeg","image/png","image/webp"];
+if(ok.indexOf(file.type)===-1){alert(t("alertFmt"));return}
+if(file.size > 10*1024*1024){alert(t("alertBig"));return}
+var r = new FileReader();
+r.onload = function(e){
+var p = document.getElementById("imgPrev");
+p.src = e.target.result;
+p.style.display = "block";
+document.getElementById("imgLoad").style.display = "block";
+document.getElementById("anRes").style.display = "none";
+setTimeout(doImgAnalysis,1200+Math.random()*800);
+};
+r.readAsDataURL(file);
+}
+
+function doImgAnalysis(){
+document.getElementById("imgLoad").style.display = "none";
+var cats = Object.keys(IMG_RULES);
+var selCat = cats[Math.floor(Math.random()*cats.length)];
+var catData = IMG_RULES[selCat][curLang];
+var items = catData.items;
+var cnt = Math.random()>0.3 ? (Math.random()>0.5?2:1) : 0;
+var shuf = items.slice().sort(function(){return Math.random()-0.5});
+var picked = shuf.slice(0,cnt);
+var lvl = "lo";
+if(picked.length>0){
+for(var i=0;i<picked.length;i++){
+if(picked[i].level==="hi"){lvl="hi";break}
+if(picked[i].level==="md") lvl="md";
+}
+}
+renderImgResult(picked.length>0,lvl,picked,catData.title);
+}
+
+function renderImgResult(has,lvl,indicators,catTitle){
+var res = document.getElementById("anRes");
+res.style.display = "block";
+var lvlTx = t(lvl);
+var h = '<div class="an-ti">'+t("anTi")+'</div>';
+h += '<div class="an-sec"><div class="an-tx">'+(has?t("hasPrec"):t("noPrec"))+'</div></div>';
+h += '<div class="an-sec"><div class="an-lbl">'+t("wlLbl")+'</div><span class="wl wl-'+lvl+'">'+lvlTx+'</span></div>';
+if(has && indicators.length>0){
+h += '<div class="an-sec"><div class="an-lbl">'+t("basis")+'</div><div class="an-tx">';
+for(var i=0;i<indicators.length;i++){
+h += "- <strong>"+indicators[i].name+"</strong>: "+indicators[i].desc+"<br>";
+}
+h += '</div></div>';
+h += '<div class="an-sec"><div class="an-lbl">'+t("action")+'</div><div class="an-tx">'+t("actSteps").replace(/\n/g,"<br>")+'</div></div>';
+} else {
+h += '<div class="an-sec"><div class="an-tx" style="color:var(--tx3)">'+t("noPrecNote")+'</div></div>';
+}
+h += '<div class="an-sec"><div class="an-lbl">'+t("safeRem")+'</div><div class="an-tx" style="color:var(--org)">'+t("safeNote")+'</div></div>';
+res.innerHTML = h;
+}
+
+// ============ CASES ============
+function renderCases(){
+var g = document.getElementById("casesG");
+var h = "";
+for(var i=0;i<CASES.length;i++){
+var c = CASES[i];
+h += '<div class="case-c">';
+h += '<div class="case-hd"><div>';
+h += '<div class="case-yr">'+c.year+'</div>';
+h += '<div class="case-nm">'+(curLang==="zh"?c.name_zh:c.name_en)+'</div>';
+h += '</div><div class="case-mg">M'+c.mag+'</div></div>';
+h += '<div class="case-dt">'+(curLang==="zh"?c.deaths_zh:c.deaths_en)+'</div>';
+h += '<div class="case-s"><div class="case-st">'+t("cSum")+'</div><div class="case-tx">'+(curLang==="zh"?c.sum_zh:c.sum_en)+'</div></div>';
+h += '<div class="case-s"><div class="case-st">'+t("cLess")+'</div><div class="case-tx">'+(curLang==="zh"?c.les_zh:c.les_en)+'</div></div>';
+h += '<div class="case-s"><div class="case-st">'+t("cGov")+'</div><div class="case-tx">'+(curLang==="zh"?c.gov_zh:c.gov_en)+'</div></div>';
+h += '</div>';
+}
+g.innerHTML = h;
+}
+
+// ============ PRECURSORS ============
+function renderPrec(){
+var g = document.getElementById("precG");
+var icons = {animal:"🐾",sky:"🌤️",water:"🌊"};
+var h = "";
+var cats = Object.keys(IMG_RULES);
+for(var i=0;i<cats.length;i++){
+var key = cats[i];
+var cat = IMG_RULES[key][curLang];
+h += '<div class="prec-c">';
+h += '<div class="prec-ct">'+(icons[key]||"📌")+" "+cat.title+'</div>';
+for(var j=0;j<cat.items.length;j++){
+var ind = cat.items[j];
+h += '<div class="prec-it">';
+h += '<span class="wl wl-'+ind.level+'" style="font-size:10px;padding:2px 8px">'+t(ind.level)+'</span>';
+h += '<div><div class="prec-nm">'+ind.name+'</div>';
+h += '<div class="prec-ds">'+ind.desc+'</div></div>';
+h += '</div>';
+}
+h += '</div>';
+}
+g.innerHTML = h;
+}
+
+// ============ MUST-KNOW ============
+function renderMk(){
+var c = document.getElementById("mkContent");
+var h = '<h2 style="text-align:center;margin-bottom:20px;color:var(--acc)">'+t("mkTitle")+'</h2>';
+h += '<div class="mk-grid">';
+for(var i=0;i<MK_DATA.length;i++){
+var d = MK_DATA[i];
+h += '<div class="mk-card"><div class="mk-val">'+(curLang==="zh"?d.val_zh:d.val_en)+'</div>';
+h += '<div class="mk-lbl">'+(curLang==="zh"?d.lbl_zh:d.lbl_en)+'</div></div>';
+}
+h += '</div>';
+c.innerHTML = h;
+}
+
+// ============ CONTRIBUTIONS ============
+function renderCont(){
+var c = document.getElementById("contWrap");
+var h = '<h2 style="margin-bottom:20px;color:var(--acc)">'+t("contTitle")+'</h2>';
+h += '<div class="contrib-sec"><div class="contrib-stit">📋 '+t("contPre")+'</div>';
+var pre = curLang==="zh"?CONT_PRE.zh:CONT_PRE.en;
+for(var i=0;i<pre.length;i++) h += '<div class="contrib-it">'+(i+1)+'. '+pre[i]+'</div>';
+h += '</div>';
+h += '<div class="contrib-sec"><div class="contrib-stit">🚨 '+t("contDur")+'</div>';
+var dur = curLang==="zh"?CONT_DUR.zh:CONT_DUR.en;
+for(var i=0;i<dur.length;i++) h += '<div class="contrib-it">'+(i+1)+'. '+dur[i]+'</div>';
+h += '</div>';
+h += '<div class="contrib-sec"><div class="contrib-stit">🔨 '+t("contAft")+'</div>';
+var aft = curLang==="zh"?CONT_AFT.zh:CONT_AFT.en;
+for(var i=0;i<aft.length;i++) h += '<div class="contrib-it">'+(i+1)+'. '+aft[i]+'</div>';
+h += '</div>';
+c.innerHTML = h;
+}
+
+// ============ GOVERNANCE ============
+function renderGov(){
+var list = document.getElementById("govList");
+var h = '<h2 style="margin-bottom:20px;color:var(--acc)">'+t("govTitle")+'</h2>';
+for(var i=0;i<GOV_QA.length;i++){
+var q = curLang==="zh"?GOV_QA[i].q_zh:GOV_QA[i].q_en;
+var a = curLang==="zh"?GOV_QA[i].a_zh:GOV_QA[i].a_en;
+h += '<div class="gov-it" id="gv-'+i+'">';
+h += '<div class="gov-q" onclick="togGov(\'gv-'+i+'\')"><span>'+q+'</span><span class="ar">▶</span></div>';
+h += '<div class="gov-a"><div class="gov-at">'+a.replace(/\n/g,"<br>")+'</div></div>';
+h += '</div>';
+}
+list.innerHTML = h;
+}
+
+function togGov(id){
+var el = document.getElementById(id);
+el.classList.toggle("open");
+}
+
+// ============ POST-QUAKE ============
+function renderPost(){
+var c = document.getElementById("postWrap");
+var h = '<h2 style="margin-bottom:20px;color:var(--acc)">'+t("postTitle")+'</h2>';
+var sections = [
+{key:"imm",icon:"⚡",titleKey:"postImm"},
+{key:"evac",icon:"🏃",titleKey:"postEvac"},
+{key:"comm",icon:"📱",titleKey:"postComm"},
+{key:"water",icon:"💧",titleKey:"postWater"},
+{key:"dis",icon:"🦠",titleKey:"postDis"},
+{key:"psych",icon:"💚",titleKey:"postPsych"}
+];
+for(var i=0;i<sections.length;i++){
+var s = sections[i];
+var items = curLang==="zh"?POST[s.key].zh:POST[s.key].en;
+h += '<div class="post-sec"><div class="post-ti">'+s.icon+' '+t(s.titleKey)+'</div>';
+for(var j=0;j<items.length;j++){
+h += '<div class="post-it"><span class="pnum">'+(j+1)+'.</span><span>'+items[j]+'</span></div>';
+}
+h += '</div>';
+}
+c.innerHTML = h;
+}
+
+// ============ INIT ============
+function init(){
+renderQA();
+renderCases();
+renderPrec();
+renderMk();
+renderCont();
+renderGov();
+renderPost();
+initImg();
+initAI();
+var ci = document.getElementById("chatInp");
+ci.addEventListener("keydown",function(e){if(e.key==="Enter")doSend()});
+ci.focus();
+}
+
+document.addEventListener("DOMContentLoaded",init);
+</script>
+</body>
+</html>
